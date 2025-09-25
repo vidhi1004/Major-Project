@@ -1,0 +1,110 @@
+/* --- Global & Typography --- */
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(145deg, #e3f2fd, #f8f9fa);
+    color: #333;
+    margin: 0;
+}
+
+/* --- Navigation Bar --- */
+.navbar-custom {
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    padding: 0.8rem 1.5rem;
+}
+
+.navbar-custom .navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #ffffff;
+}
+
+.navbar-custom .nav-link {
+    color: #e0eaff !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    cursor: pointer;
+    margin: 0 8px;
+}
+
+.navbar-custom .nav-link:hover {
+    color: #ffffff !important;
+    text-decoration: underline;
+}
+
+/* --- Main Content & Cards --- */
+.container {
+    max-width: 550px;
+    margin-top: 60px;
+    padding-bottom: 50px;
+}
+
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+    background: #ffffff;
+    padding: 30px;
+    margin-top: 20px;
+}
+
+.card h2, .card h3 {
+    font-weight: 600;
+    color: #2e3a59;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* --- Forms & Buttons --- */
+label {
+    font-weight: 500;
+    margin-top: 12px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-control {
+    border-radius: 10px !important;
+    padding: 12px;
+    border: 1px solid #ced4da;
+}
+
+.btn-submit {
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-weight: 500;
+    margin-top: 20px;
+    cursor: pointer;
+    transition: opacity 0.3s;
+    width: 100%;
+}
+
+.btn-submit:hover {
+    opacity: 0.9;
+}
+
+/* --- Dashboard Specific --- */
+.dashboard-card {
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #e0e0e0;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+}
+
+.dashboard-card h4 {
+    margin-bottom: 5px;
+    color: #2575fc;
+}
