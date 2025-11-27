@@ -23,6 +23,16 @@
 <div class="container">
     <div class="card">
         <h2>Upload New Capsule</h2>
+        
+        <div id="promptSection" class="bg-light p-3 rounded mb-3" style="border: 1px solid #ddd;">
+            <p><strong>Need inspiration?</strong> Choose an AI-suggested prompt to record:</p>
+            <select id="ai_prompt_select" class="form-control">
+                <option value="">-- Choose a topic (Optional) --</option>
+            </select>
+            <textarea id="prompt_text_content" class="form-control mt-2" rows="3" placeholder="... or type your memory here if you don't have a file." style="display:none;"></textarea>
+            <small class="text-muted">If you select a prompt, you can use the text box above instead of uploading a file.</small>
+        </div>
+        
         <form id="capsuleForm" enctype="multipart/form-data">
             
             <label>Recipient Name:</label>
@@ -34,8 +44,9 @@
                 Leave recipient blank to save this memory for your Memory Book only.
             </p>
 
-            <label>File:</label>
+            <label id="file_label">File:</label>
             <input type="file" id="file" class="form-control" required>
+            <small class="text-danger" id="file_error_msg" style="display:none;">File is required unless using a prompt text box.</small>
 
             <label>Tags:</label>
             <input type="text" id="tags" class="form-control">
@@ -57,6 +68,12 @@
             <label>Personal Message (for delivery):</label>
             <textarea id="personal_message" class="form-control" rows="3" placeholder="Add a personal note to your delivery..."></textarea>
             
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" id="delete_after_delivery">
+                <label class="form-check-label" for="delete_after_delivery" style="margin-top: 0;">
+                    Enable Self-Destruct (Delete capsule 7 days after delivery)
+                </label>
+            </div>
             <button type="submit" class="btn-submit">Upload & Schedule</button>
         </form>
         <pre id="result" class="mt-3 text-center"></pre>
@@ -72,31 +89,126 @@
        window.location.href = '/login_page/';
     }
     
+    const fileInput = document.getElementById("file");
+    const promptTextarea = document.getElementById("prompt_text_content");
+    const promptSelect = document.getElementById("ai_prompt_select");
+    const fileLabel = document.getElementById("file_label");
+    const fileErrorMsg = document.getElementById("file_error_msg");
+
+    // --- Load Prompts on Page Load ---
+    async function loadPrompts() {
+        try {
+            const res = await axios.get("/prompts/", {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            res.data.forEach(prompt => {
+                const option = document.createElement('option');
+                option.value = prompt.text;
+                option.textContent = prompt.text;
+                promptSelect.appendChild(option);
+            });
+        } catch (err) {
+            console.error("Error loading prompts:", err);
+            // Fallback or hide feature if it fails
+            document.getElementById("promptSection").style.display = 'none';
+        }
+    }
+    loadPrompts();
+
+    // --- Handle Prompt Selection / File Field Toggling ---
+    promptSelect.addEventListener('change', function() {
+        if (this.value) {
+            promptTextarea.value = this.value;
+            promptTextarea.style.display = 'block';
+            fileInput.removeAttribute('required');
+            fileInput.style.display = 'none';
+            fileLabel.style.display = 'none';
+            fileErrorMsg.style.display = 'none';
+        } else {
+            promptTextarea.value = '';
+            promptTextarea.style.display = 'none';
+            fileInput.setAttribute('required', 'required');
+            fileInput.style.display = 'block';
+            fileLabel.style.display = 'block';
+        }
+    });
+    
+    // --- Handle Manual Text Input (if no file) ---
+    promptTextarea.addEventListener('input', function() {
+        if (this.value) {
+            fileInput.removeAttribute('required');
+            fileInput.style.display = 'none';
+            fileLabel.style.display = 'none';
+        } else if (!promptSelect.value) {
+            // Only re-require file if no prompt is selected AND no text is entered manually
+            fileInput.setAttribute('required', 'required');
+            fileInput.style.display = 'block';
+            fileLabel.style.display = 'block';
+        }
+    });
+
+    // --- Handle File Upload (If file is selected, ignore prompt text) ---
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            promptTextarea.value = ''; // Clear prompt text if a file is uploaded
+            promptTextarea.style.display = 'none';
+            promptSelect.value = '';
+        }
+    });
+
+    
     document.getElementById("capsuleForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       
       const resultEl = document.getElementById("result");
       resultEl.textContent = "Uploading file...";
 
+      const file = document.getElementById("file").files[0];
+      const promptText = document.getElementById("prompt_text_content").value;
+      const recipientEmail = document.getElementById("recipient_email").value; 
+      const scheduledDate = document.getElementById("scheduled_date").value;
+      const deleteAfterDelivery = document.getElementById("delete_after_delivery").checked;
+
+      // --- Validation (Ensures either file OR text content is present) ---
+      if (!file && !promptText) {
+          fileErrorMsg.textContent = "Please upload a file OR provide text content (via prompt or manual input).";
+          fileErrorMsg.style.display = 'block';
+          resultEl.textContent = "Error: Missing content.";
+          return;
+      }
+      fileErrorMsg.style.display = 'none';
+      
       // --- Step 1: Upload the capsule file ---
       const formData = new FormData();
       formData.append("recipient_name", document.getElementById("recipient_name").value);
-      formData.append("recipient_email", document.getElementById("recipient_email").value);
-      formData.append("file", document.getElementById("file").files[0]);
+      formData.append("recipient_email", recipientEmail);
       formData.append("tags", document.getElementById("tags").value);
+      
+      // Conditionally append file or use text_content field
+      if (file) {
+          formData.append("file", file);
+          formData.append("is_prompt_generated", false);
+      } else {
+          // If no file, create a dummy text file to satisfy the model's FileField
+          // This is a common pattern for text-only capsules.
+          const textBlob = new Blob([promptText], {type: 'text/plain'});
+          formData.append("file", textBlob, "memory_text_content.txt"); 
+          formData.append("text_content", promptText); // Send explicit text content
+          formData.append("is_prompt_generated", !!promptSelect.value); // True if prompt was selected
+      }
+
 
       try {
         const capsuleRes = await axios.post("/capsules/", formData, {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data"
+            // Do NOT explicitly set Content-Type for FormData, browser handles boundary
           }
         });
 
         const capsuleId = capsuleRes.data.id;
-        const scheduledDate = document.getElementById("scheduled_date").value;
-        const recipientEmail = document.getElementById("recipient_email").value; 
-        resultEl.textContent = "Capsule uploaded! AI processing started...";
+        
+        resultEl.textContent = "Capsule uploaded! AI processing started (in background)...";
 
         // --- Step 2: Schedule delivery (ONLY if date AND recipient are set) ---
         if (scheduledDate && recipientEmail) {
@@ -106,7 +218,8 @@
                 "capsule": capsuleId,
                 "scheduled_date": scheduledDate,
                 "delivery_mode": document.getElementById("delivery_mode").value,
-                "personal_message": document.getElementById("personal_message").value
+                "personal_message": document.getElementById("personal_message").value,
+                "delete_after_delivery": deleteAfterDelivery, // New field
             };
 
             const deliveryRes = await axios.post("/deliveries/", deliveryData, {

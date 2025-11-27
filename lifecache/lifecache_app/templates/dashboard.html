@@ -43,7 +43,13 @@
             <h4>My Memory Book</h4>
             <p>Generate and download your complete memory book as a PDF.</p>
         </a>
-    </div>
+        
+        <a href="/capsules/export-zip/" class="dashboard-card" id="exportZipLink">
+            <h4>Offline Export (ZIP)</h4>
+            <p>Download all your capsule files in a single ZIP archive.</p>
+        </a>
+        
+        </div>
 </div>
 
 <script src="{% static 'main.js' %}"></script>
@@ -52,6 +58,34 @@
     if (!localStorage.getItem("access_token")) {
        window.location.href = '/login_page/';
     }
+    
+    // Quick script to add Authorization header for ZIP download
+    document.getElementById("exportZipLink").addEventListener('click', function(e) {
+        e.preventDefault();
+        const token = localStorage.getItem("access_token");
+        if (token) {
+            // Because downloading directly needs token in headers, we use fetch/axios to initiate download
+            axios.get("/capsules/export-zip/", {
+                headers: { Authorization: `Bearer ${token}` },
+                responseType: 'blob' // Important for file downloads
+            })
+            .then(response => {
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'LifeCache_Export.zip');
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(url);
+            })
+            .catch(err => {
+                alert("Export failed or no capsules found.");
+                console.error(err);
+            });
+        }
+    });
+    
 </script>
 
 </body>

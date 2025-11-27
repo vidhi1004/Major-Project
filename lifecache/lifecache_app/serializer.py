@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import User, Recipient, Capsule, Delivery, MemoryBook
+from .models import User, Recipient, Capsule, Delivery, MemoryBook, PromptSuggestion
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -29,20 +29,20 @@ class RecipientSerializer(serializers.ModelSerializer):
 
 class CapsuleSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source="owner.username")
-    recipient = RecipientSerializer(read_only=True) # <-- This is correct
+    recipient = RecipientSerializer(read_only=True) 
 
     class Meta:
         model = Capsule
         fields = [
             "id", "owner", "recipient", "file",
             "text_content", "tags", "emotion", "theme", 
-            "summary",  
+            "summary", "voice_emotion", "is_prompt_generated", # Added new fields
             "created_at"
         ]
         read_only_fields = [
-            "id", "owner", "recipient", # <-- 'recipient' is read-only
+            "id", "owner", "recipient", 
             "emotion", "theme", "created_at", 
-            "summary", "text_content" 
+            "summary", "text_content", "voice_emotion", "is_prompt_generated" # Added new fields
         ]
 
 class DeliverySerializer(serializers.ModelSerializer):
@@ -50,13 +50,21 @@ class DeliverySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Delivery
-        fields = ["id", "capsule", "scheduled_date", "delivery_mode", "delivered", "personal_message"]
-        read_only_fields = ["delivered"]
+        fields = [
+            "id", "capsule", "scheduled_date", "delivery_mode", "delivered", 
+            "personal_message", "delete_after_delivery", "available_until" # Added new fields
+        ]
+        read_only_fields = ["delivered", "available_until"] # 'available_until' is system generated
 
 class MemoryBookSerializer(serializers.ModelSerializer):
-    owner = serializers.ReadOnlyField(source="owner.username") # <-- ADD THIS for clarity
+    owner = serializers.ReadOnlyField(source="owner.username") 
 
     class Meta:
         model = MemoryBook
         fields = ["id", "owner", "pdf_file", "generated_at"]
-        read_only_fields = ["generated_at", "owner", "pdf_file"] # <-- UPDATE THIS
+        read_only_fields = ["generated_at", "owner", "pdf_file"] 
+        
+class PromptSuggestionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PromptSuggestion
+        fields = ["id", "text"]

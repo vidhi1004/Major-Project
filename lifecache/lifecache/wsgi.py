@@ -14,3 +14,5 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'lifecache.settings')
 
 application = get_wsgi_application()
+
+from .celery import app as celery_app

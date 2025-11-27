@@ -71,15 +71,25 @@
         <div class="content">
             <h2>Hello {{ recipient_name }},</h2>
             <p>You have received a new memory capsule from <b>{{ owner_username }}</b>.</p>
+            {% if delivery.personal_message %}
+                <p style="font-style: italic;">"{{ delivery.personal_message }}"</p>
+            {% endif %}
             <p>They wanted you to have this on this special day. Below are the details and a link to the file they left for you.</p>
             
             <div class="capsule-box">
                 <p><b>Tags:</b> {{ capsule.tags | default:"None" }}</p>
-                <p><b>Emotion:</b> {{ capsule.emotion | default:"N/A" }}</p>
+                <p><b>Emotion (Analyzed):</b> {{ capsule.emotion | default:"N/A" }}</p>
                 <p><b>Summary:</b> {{ capsule.summary | default:"(This memory is a file, like an image or audio.)" }}</p>
             </div>
 
             <a href="{{ file_url }}" class="button">View Your Memory File</a>
+            
+            {% if delivery.delete_after_delivery %}
+                <p style="margin-top: 20px; color: red;">
+                    🚨 **Self-Destruct Enabled:** This memory will be permanently deleted on 
+                    {{ available_until|date:"F jS, Y" }} at {{ available_until|time:"P" }} ({{ settings.TIME_ZONE }}).
+                </p>
+            {% endif %}
         </div>
         <div class="footer">
             <p>&copy; LifeCache. Preserving memories for future generations.</p>

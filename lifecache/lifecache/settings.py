@@ -140,3 +140,18 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'djangoproject1004@gmail.com'
 EMAIL_HOST_PASSWORD = 'cgtp dysd jsjt dejj'
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0' # Placeholder for Redis broker
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0' # Placeholder for Redis backend
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'Asia/Kolkata' # Match Django TIME_ZONE
+
+
+CELERY_BEAT_SCHEDULE = {
+    'check-and-send-deliveries-every-minute': {
+        'task': 'lifecache_app.processing.send_scheduled_deliveries_task',
+        'schedule': 60.0, # Run every 60 seconds (1 minute)
+    },
+}

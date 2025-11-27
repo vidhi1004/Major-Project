@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.utils import timezone
 
 
 class User(AbstractUser):
@@ -33,12 +34,13 @@ class Capsule(models.Model):
     text_content = models.TextField(null=True, blank=True)
     tags = models.CharField(max_length=200, blank=True)
     emotion = models.CharField(max_length=100, blank=True)
-    theme = models.CharField(max_length=100, blank=True)
-    summary = models.TextField(null=True, blank=True)  # <-- ADD THIS LINE
+    voice_emotion = models.CharField(max_length=100, blank=True, null=True) 
+    summary = models.TextField(null=True, blank=True)
+    is_prompt_generated = models.BooleanField(default=False) 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Capsule for {self.recipient.name} by {self.owner.username}"
+        return f"Capsule for {self.recipient.name if self.recipient else 'Self'} by {self.owner.username}"
 
 
 class MemoryBook(models.Model):
@@ -61,6 +63,19 @@ class Delivery(models.Model):
         choices=[("email", "email"), ("dashboard", "dashboard")],
         default="dashboard"
     )
+    
+    
+    delete_after_delivery = models.BooleanField(default=False)
+    available_until = models.DateTimeField(blank=True, null=True)
+   
 
     def __str__(self):
         return f"Delivery for {self.capsule.recipient.name} on {self.scheduled_date}"
+
+
+class PromptSuggestion(models.Model):
+    text = models.TextField(unique=True)
+    is_active = models.BooleanField(default=True)
+    
+    def __str__(self):
+        return self.text

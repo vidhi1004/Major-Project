@@ -19,4 +19,8 @@ def main():
 
 
 if __name__ == '__main__':
+    try:
+        from lifecache.celery import app as celery_app
+    except ImportError:
+        pass
     main()
