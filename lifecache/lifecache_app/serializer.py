@@ -29,27 +29,34 @@ class RecipientSerializer(serializers.ModelSerializer):
 
 class CapsuleSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source="owner.username")
-    recipient = RecipientSerializer(read_only=True)
+    recipient = RecipientSerializer(read_only=True) # <-- This is correct
 
     class Meta:
         model = Capsule
         fields = [
             "id", "owner", "recipient", "file",
-            "text_content", "tags", "emotion", "theme", "created_at"
+            "text_content", "tags", "emotion", "theme", 
+            "summary",  
+            "created_at"
         ]
-        read_only_fields = ["emotion", "theme", "created_at"]  
+        read_only_fields = [
+            "id", "owner", "recipient", # <-- 'recipient' is read-only
+            "emotion", "theme", "created_at", 
+            "summary", "text_content" 
+        ]
 
 class DeliverySerializer(serializers.ModelSerializer):
     capsule = serializers.PrimaryKeyRelatedField(queryset=Capsule.objects.all())
 
     class Meta:
         model = Delivery
-        fields = ["id", "capsule", "scheduled_date", "delivery_mode", "delivered"]
+        fields = ["id", "capsule", "scheduled_date", "delivery_mode", "delivered", "personal_message"]
         read_only_fields = ["delivered"]
 
-
 class MemoryBookSerializer(serializers.ModelSerializer):
+    owner = serializers.ReadOnlyField(source="owner.username") # <-- ADD THIS for clarity
+
     class Meta:
         model = MemoryBook
         fields = ["id", "owner", "pdf_file", "generated_at"]
-        read_only_fields = ["generated_at"]
+        read_only_fields = ["generated_at", "owner", "pdf_file"] # <-- UPDATE THIS

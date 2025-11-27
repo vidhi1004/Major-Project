@@ -12,9 +12,9 @@
 
 <nav class="navbar navbar-expand-lg navbar-custom">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/dashboard/">LifeCache</a>
+        <a class="navbar-brand" href="/dashboard_page/">LifeCache</a>
         <ul class="navbar-nav ms-auto">
-            <li class="nav-item"><a class="nav-link" href="/dashboard/">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="/dashboard_page/">Dashboard</a></li>
             <li class="nav-item"><a class="nav-link" onclick="logout()">Logout</a></li>
         </ul>
     </div>
@@ -24,8 +24,15 @@
     <div class="card">
         <h2>Upload New Capsule</h2>
         <form id="capsuleForm" enctype="multipart/form-data">
-            <label>Recipient ID:</label>
-            <input type="text" id="recipient" class="form-control" required>
+            
+            <label>Recipient Name:</label>
+            <input type="text" id="recipient_name" class="form-control">
+
+            <label>Recipient Email:</label>
+            <input type="email" id="recipient_email" class="form-control">
+            <p style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+                Leave recipient blank to save this memory for your Memory Book only.
+            </p>
 
             <label>File:</label>
             <input type="file" id="file" class="form-control" required>
@@ -33,7 +40,24 @@
             <label>Tags:</label>
             <input type="text" id="tags" class="form-control">
             
-            <button type="submit" class="btn-submit">Upload</button>
+            <hr style="margin-top: 20px;">
+            
+            <label>Scheduled Delivery Date:</label>
+            <input type="datetime-local" id="scheduled_date" class="form-control">
+            <p style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+                A recipient and a date are both required to schedule a delivery.
+            </p>
+            
+            <label>Delivery Mode:</label>
+            <select id="delivery_mode" class="form-control">
+                <option value="dashboard">Dashboard</option>
+                <option value="email">Email</option>
+            </select>
+            
+            <label>Personal Message (for delivery):</label>
+            <textarea id="personal_message" class="form-control" rows="3" placeholder="Add a personal note to your delivery..."></textarea>
+            
+            <button type="submit" class="btn-submit">Upload & Schedule</button>
         </form>
         <pre id="result" class="mt-3 text-center"></pre>
     </div>
@@ -50,21 +74,55 @@
     
     document.getElementById("capsuleForm").addEventListener("submit", async function(e) {
       e.preventDefault();
+      
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "Uploading file...";
+
+      // --- Step 1: Upload the capsule file ---
       const formData = new FormData();
-      formData.append("recipient", document.getElementById("recipient").value);
+      formData.append("recipient_name", document.getElementById("recipient_name").value);
+      formData.append("recipient_email", document.getElementById("recipient_email").value);
       formData.append("file", document.getElementById("file").files[0]);
       formData.append("tags", document.getElementById("tags").value);
 
       try {
-        const res = await axios.post("/capsules/", formData, {
+        const capsuleRes = await axios.post("/capsules/", formData, {
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "multipart/form-data"
           }
         });
-        document.getElementById("result").textContent = "Capsule uploaded!!!!!!!! ";
+
+        const capsuleId = capsuleRes.data.id;
+        const scheduledDate = document.getElementById("scheduled_date").value;
+        const recipientEmail = document.getElementById("recipient_email").value; 
+        resultEl.textContent = "Capsule uploaded! AI processing started...";
+
+        // --- Step 2: Schedule delivery (ONLY if date AND recipient are set) ---
+        if (scheduledDate && recipientEmail) {
+            resultEl.textContent += "\nScheduling delivery...";
+            
+            const deliveryData = {
+                "capsule": capsuleId,
+                "scheduled_date": scheduledDate,
+                "delivery_mode": document.getElementById("delivery_mode").value,
+                "personal_message": document.getElementById("personal_message").value
+            };
+
+            const deliveryRes = await axios.post("/deliveries/", deliveryData, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            resultEl.textContent = "Capsule uploaded AND delivery scheduled!";
+        
+        } else if (scheduledDate && !recipientEmail) {
+             resultEl.textContent = "Capsule uploaded! (No recipient, so delivery was not scheduled)";
+        } else {
+            resultEl.textContent = "Capsule uploaded and saved to your Memory Book!";
+        }
+
       } catch (err) {
-        document.getElementById("result").textContent = "Error: " + JSON.stringify(err.response.data, null, 2);
+        resultEl.textContent = "Error: " + JSON.stringify(err.response.data, null, 2);
       }
     });
 </script>

@@ -1,0 +1,10 @@
+django
+djangorestframework
+djangorestframework-simplejwt
+openai-whisper
+text2emotion
+nrclex
+scikit-learn
+transformers
+torch
+reportlab

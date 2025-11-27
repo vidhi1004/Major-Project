@@ -26,13 +26,15 @@ class Capsule(models.Model):
         User, on_delete=models.CASCADE, related_name="capsules"
     )
     recipient = models.ForeignKey(
-        Recipient, on_delete=models.CASCADE, related_name="capsules"
+        Recipient, on_delete=models.CASCADE, related_name="capsules",
+        null=True, blank=True  
     )
     file = models.FileField(upload_to="capsules/")
     text_content = models.TextField(null=True, blank=True)
     tags = models.CharField(max_length=200, blank=True)
     emotion = models.CharField(max_length=100, blank=True)
     theme = models.CharField(max_length=100, blank=True)
+    summary = models.TextField(null=True, blank=True)  # <-- ADD THIS LINE
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -53,6 +55,7 @@ class Delivery(models.Model):
     )
     scheduled_date = models.DateTimeField()
     delivered = models.BooleanField(default=False)
+    personal_message = models.TextField(blank=True, null=True)
     delivery_mode = models.CharField(
         max_length=20,
         choices=[("email", "email"), ("dashboard", "dashboard")],

@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Memory Book</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard_page/">LifeCache</a>
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="/dashboard_page/">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="logout()">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <h2>My Memory Book</h2>
+        <p class="text-center text-muted">Click the button below to generate a PDF of all your processed memories.</p>
+        
+        <button id="generateBook" class="btn-submit" style="width: auto; margin: 0 auto 20px; display: block;">
+            Generate My Book
+        </button>
+        
+        <div id="result" class="text-center" style="margin-top: 20px;"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="{% static 'main.js' %}"></script>
+<script>
+    
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+       window.location.href = '/login_page/';
+    }
+    
+    document.getElementById("generateBook").addEventListener("click", async function() {
+      const resultEl = document.getElementById("result");
+      resultEl.textContent = "Generating your book... This may take a moment.";
+      
+      try {
+        const res = await axios.get("/memory-book/", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        // The response contains the path to the PDF
+        const pdfUrl = res.data.pdf_file;
+        resultEl.innerHTML = `
+            <a href="${pdfUrl}" target="_blank" class="btn-submit" style="text-decoration: none;">
+                Download Your Memory Book
+            </a>
+        `;
+        
+      } catch (err) {
+        if (err.response && err.response.status === 404) {
+            resultEl.textContent = "Error: You have no memories to generate a book.";
+        } else {
+            resultEl.textContent = "Error: " + err.response.data.detail;
+        }
+      }
+    });
+</script>
+</body>
+</html>

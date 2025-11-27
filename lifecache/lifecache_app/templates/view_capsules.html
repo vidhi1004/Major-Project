@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>My Uploaded Capsules</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        .capsule-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        .capsule-card h5 {
+            color: #2575fc;
+        }
+        .capsule-card p {
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+        .capsule-card img {
+            max-width: 100px;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard_page/">LifeCache</a>
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="/dashboard_page/">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="logout()">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container" style="max-width: 800px;">
+    <div class="card">
+        <h2>My Uploaded Capsules</h2>
+        <div id="capsule-list">
+            <p id="loading-message" class="text-center">Loading your capsules...</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="{% static 'main.js' %}"></script>
+<script>
+    
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+       window.location.href = '/login_page/';
+    }
+
+    window.addEventListener("load", async function() {
+        const listEl = document.getElementById("capsule-list");
+        const loadingEl = document.getElementById("loading-message");
+        
+        try {
+            const res = await axios.get("/capsules/", {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (res.data.length === 0) {
+                loadingEl.textContent = "You have not uploaded any capsules yet.";
+                return;
+            }
+
+            // Clear loading message
+            listEl.innerHTML = ""; 
+            
+            // Loop and display capsules
+            res.data.forEach(capsule => {
+                const createdDate = new Date(capsule.created_at).toLocaleDateString();
+                
+                let fileDisplay = `<p><strong>File:</strong> <a href="${capsule.file}" target="_blank">${capsule.file.split('/').pop()}</a></p>`;
+                const fileExt = capsule.file.split('.').pop().toLowerCase();
+                
+                if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) {
+                    fileDisplay = `<img src="${capsule.file}" alt="Capsule Image">`;
+                }
+
+                listEl.innerHTML += `
+                    <div class="capsule-card">
+                        <h5>To: ${capsule.recipient.name} (${capsule.recipient.email})</h5>
+                        <p><strong>Uploaded:</strong> ${createdDate}</p>
+                        <p><strong>Tags:</strong> ${capsule.tags || 'None'}</p>
+                        <p><strong>Emotion:</strong> ${capsule.emotion || 'Processing...'}</p>
+                        <p><strong>Theme:</strong> ${capsule.theme || 'Processing...'}</p>
+                        <p><strong>Summary:</strong> ${capsule.summary || (capsule.text_content ? '(Summary pending...)' : 'N/A')}</p>
+                        ${fileDisplay}
+                    </div>
+                `;
+            });
+
+        } catch (err) {
+            listEl.innerHTML = "<p class='text-danger text-center'>Error loading capsules.</p>";
+        }
+    });
+</script>
+</body>
+</html>

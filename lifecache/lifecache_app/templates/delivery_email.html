@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A Memory from LifeCache</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .content p {
+            margin-bottom: 20px;
+        }
+        .capsule-box {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .capsule-box p {
+            margin: 5px 0;
+        }
+        .button {
+            display: inline-block;
+            background-color: #2575fc;
+            color: #ffffff;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            margin-top: 15px;
+        }
+        .footer {
+            background: #f4f4f4;
+            color: #777;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LifeCache</h1>
+        </div>
+        <div class="content">
+            <h2>Hello {{ recipient_name }},</h2>
+            <p>You have received a new memory capsule from <b>{{ owner_username }}</b>.</p>
+            <p>They wanted you to have this on this special day. Below are the details and a link to the file they left for you.</p>
+            
+            <div class="capsule-box">
+                <p><b>Tags:</b> {{ capsule.tags | default:"None" }}</p>
+                <p><b>Emotion:</b> {{ capsule.emotion | default:"N/A" }}</p>
+                <p><b>Summary:</b> {{ capsule.summary | default:"(This memory is a file, like an image or audio.)" }}</p>
+            </div>
+
+            <a href="{{ file_url }}" class="button">View Your Memory File</a>
+        </div>
+        <div class="footer">
+            <p>&copy; LifeCache. Preserving memories for future generations.</p>
+        </div>
+    </div>
+</body>
+</html>
